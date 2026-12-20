@@ -1,0 +1,355 @@
+.wx-hero {
+  position: relative;
+  padding-top: calc(var(--nav-h) + 56px);
+  padding-bottom: 68px;
+  overflow: hidden;
+}
+
+.wx-hero-aura {
+  position: absolute;
+  width: 720px;
+  height: 520px;
+  top: -120px;
+  right: -120px;
+  background: radial-gradient(circle, rgba(0, 212, 255, 0.16) 0%, rgba(59, 130, 246, 0.08) 42%, transparent 72%);
+  filter: blur(48px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.wx-hero-inner {
+  position: relative;
+  z-index: 2;
+}
+
+.wx-hero-grid {
+  display: grid;
+  grid-template-columns: 0.96fr 1.14fr;
+  gap: 52px;
+  align-items: center;
+}
+
+.wx-hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 22px;
+}
+
+.wx-hero-title {
+  font-size: clamp(38px, 4.9vw, 64px);
+  font-weight: 800;
+  line-height: 1.03;
+  letter-spacing: -0.032em;
+}
+
+.wx-hero-accent {
+  color: var(--cyan-400);
+  text-shadow: 0 0 36px rgba(34, 224, 255, 0.38);
+}
+
+.wx-hero-desc {
+  font-size: 16.5px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  max-width: 500px;
+}
+
+.wx-hero-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.wx-hero-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  margin-top: 10px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border-hair);
+  width: 100%;
+}
+
+.wx-hs-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.wx-hs-item .lbl {
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+.wx-hs-item .val {
+  font-size: 19px;
+  font-weight: 700;
+  color: #fff;
+}
+
+/* Spatial 3D Tilt Viewport */
+.wx-hero-stage {
+  perspective: 1400px;
+  padding: 6px;
+}
+
+.wx-hud-card {
+  position: relative;
+  border-radius: var(--r-xl);
+  overflow: hidden;
+  border: 1px solid rgba(34, 224, 255, 0.36);
+  background: #050b16;
+  aspect-ratio: 16 / 10;
+  box-shadow:
+    0 34px 90px rgba(0, 0, 0, 0.78),
+    0 0 48px rgba(0, 180, 235, 0.16);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.wx-hud-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: contrast(1.06) saturate(1.06);
+}
+
+.wx-hud-specular {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+.wx-hud-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(4, 10, 20, 0.42) 0%, transparent 32%, transparent 66%, rgba(3, 8, 16, 0.76) 100%),
+    linear-gradient(90deg, rgba(4, 10, 20, 0.35) 0%, transparent 34%);
+  pointer-events: none;
+}
+
+.wx-hud-scanline {
+  position: absolute;
+  inset: 0;
+  height: 30%;
+  background: linear-gradient(180deg, transparent, rgba(34, 224, 255, 0.09), transparent);
+  animation: scanline 6.5s linear infinite;
+  pointer-events: none;
+}
+
+.wx-hud-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.wx-flow-path {
+  animation: dashFlow 2.6s linear infinite;
+}
+
+.wx-hud-tele {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  padding: 10px 14px;
+  border-radius: var(--r-sm);
+  border: 1px solid rgba(34, 224, 255, 0.25);
+  background: rgba(4, 10, 20, 0.68);
+  backdrop-filter: blur(12px);
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 4px 16px;
+  font-size: 10.5px;
+}
+
+.wx-hud-tele div {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.wx-hud-tele span {
+  color: #7ea0c4;
+}
+
+.wx-hud-tele strong {
+  color: #fff;
+}
+
+.wx-hud-tele strong.ok {
+  color: var(--emerald-400);
+}
+
+.wx-hud-pill {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: var(--r-pill);
+  border: 1px solid rgba(52, 211, 153, 0.4);
+  background: rgba(4, 14, 22, 0.78);
+  color: var(--emerald-400);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.wx-hud-lock {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: var(--r-xs);
+  border: 1px solid rgba(34, 224, 255, 0.34);
+  background: rgba(4, 12, 24, 0.84);
+  color: #d8f6ff;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.wx-hud-lock svg {
+  color: var(--cyan-400);
+}
+
+.wx-thermal-card {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  width: 174px;
+  height: 102px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1.5px solid rgba(251, 191, 36, 0.6);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72);
+  background: #140826;
+}
+
+.wx-thermal-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wx-th-box {
+  position: absolute;
+  border: 1.5px solid #fef08a;
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.7);
+}
+
+.wx-th-box.b1 {
+  width: 24px;
+  height: 20px;
+  left: 70%;
+  top: 20%;
+}
+
+.wx-th-box.b2 {
+  width: 22px;
+  height: 22px;
+  left: 39%;
+  top: 56%;
+}
+
+.wx-th-label {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 3px 6px;
+  background: rgba(10, 6, 18, 0.88);
+  color: #fde68a;
+  font-size: 9px;
+  font-weight: 600;
+}
+
+/* 3 Floating Capability Cards */
+.wx-cap-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-top: 44px;
+}
+
+.wx-cap-card {
+  padding: 24px;
+}
+
+.wx-cap-inner {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.wx-cap-ic {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cyan-400);
+  border: 1px solid rgba(34, 224, 255, 0.28);
+  background: linear-gradient(135deg, rgba(0, 212, 255, 0.14), rgba(59, 130, 246, 0.06));
+}
+
+.wx-cap-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.wx-cap-txt h3 {
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #fff;
+}
+
+.wx-cap-txt p {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 1080px) {
+  .wx-hero-grid {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .wx-cap-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .wx-hero {
+    padding-top: calc(var(--nav-h) + 32px);
+  }
+  .wx-thermal-card {
+    width: 122px;
+    height: 72px;
+  }
+  .wx-hud-lock {
+    display: none;
+  }
+  .wx-hero-stats {
+    gap: 18px;
+  }
+}

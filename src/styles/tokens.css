@@ -1,0 +1,49 @@
+:root {
+  /* Obsidian Aerospace Palette */
+  --bg-void: #03060c;
+  --bg-deep: #050a14;
+  --bg-surface: rgba(10, 19, 34, 0.72);
+  --bg-surface-strong: rgba(12, 24, 42, 0.88);
+  --bg-card: rgba(9, 17, 30, 0.76);
+
+  /* Electric Precision Accents */
+  --cyan-300: #67e8f9;
+  --cyan-400: #22e0ff;
+  --cyan-500: #00c8f8;
+  --blue-400: #60a5fa;
+  --blue-500: #3b82f6;
+  --emerald-400: #34d399;
+  --amber-400: #fbbf24;
+  --red-400: #f87171;
+
+  /* Text Hierarchy */
+  --text-pure: #ffffff;
+  --text-primary: #eef4fc;
+  --text-secondary: #9ab0cc;
+  --text-muted: #5d7494;
+
+  /* Hairline Borders & Spatial Shadows */
+  --border-hair: rgba(148, 184, 224, 0.11);
+  --border-soft: rgba(125, 175, 228, 0.2);
+  --border-cyan: rgba(0, 212, 255, 0.4);
+  --border-cyan-hot: rgba(34, 224, 255, 0.78);
+  --shadow-float: 0 24px 64px rgba(0, 0, 0, 0.62);
+  --glow-cyan: 0 0 32px rgba(0, 212, 255, 0.34);
+
+  /* Typography (Next.js self-hosted next/font/google) */
+  --font-sans: var(--font-be-vietnam), 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: var(--font-jetbrains), 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Radii & Motion */
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-xl: 26px;
+  --r-pill: 9999px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Container */
+  --max-w: 1320px;
+  --nav-h: 72px;
+}
