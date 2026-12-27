@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useState } from 'react';
 import { DRONE_HOTSPOTS, Lang } from '../data/wingxData';
@@ -30,42 +30,44 @@ export const DroneShowcaseSection: React.FC<DroneShowcaseSectionProps> = ({ lang
       <div className="container">
         <div ref={head.ref} className={`wx-sec-head center reveal ${head.visible ? 'in' : ''}`}>
           <div className="eyebrow">
-            <span>{isVi ? '03 • ĐỘI BAY WINGX' : '03 • WINGX AIRCRAFT'}</span>
+            <span>{isVi ? '03 / Đội bay dự kiến' : '03 / Proposed aircraft'}</span>
           </div>
           <h2 className="wx-sec-title">
             {isVi ? (
-              <>Thiết kế cho <span className="text-gradient">gió biển & tốc độ.</span></>
+              <>Khám phá <span className="text-gradient">UAV chở hàng</span></>
             ) : (
-              <>Engineered for <span className="text-gradient">coastal wind & precision.</span></>
+              <>Explore the <span className="text-gradient">cargo aircraft</span></>
             )}
           </h2>
           <p className="wx-sec-sub">
             {isVi
-              ? 'Chạm vào các điểm sáng trên thân máy bay để khám phá từng cụm hệ thống dự kiến triển khai trên tuyến Cần Giờ – Thạnh An.'
+              ? 'Chọn một điểm trên mẫu minh họa để xem chức năng của từng bộ phận.'
               : 'Select any pulsing hotspot on the aircraft to inspect the core systems designed for the coastal corridor.'}
           </p>
         </div>
 
         <div ref={stage.ref} className={`wx-drone-stage reveal d1 ${stage.visible ? 'in' : ''}`}>
           <div className="wx-drone-canvas">
-            <img src="/images/drone-cargo.jpg" alt="WingX VTOL autonomous delivery aircraft" />
-            <div className="wx-drone-glow" aria-hidden="true" />
+            <div className="wx-aircraft">
+              <img loading="lazy" src="/images/drone-cargo.jpg" alt="WingX VTOL autonomous delivery aircraft" />
+              <div className="wx-drone-glow" aria-hidden="true" />
 
-            {DRONE_HOTSPOTS.map((hs) => (
-              <button
-                key={hs.id}
-                type="button"
-                className={`wx-hotspot ${activeId === hs.id ? 'active' : ''}`}
-                style={{ left: `${hs.x}%`, top: `${hs.y}%` }}
-                onClick={() => setActiveId(hs.id)}
-                onMouseEnter={() => setActiveId(hs.id)}
-                aria-label={isVi ? hs.titleVi : hs.titleEn}
-              >
-                <span className="wx-hs-ring" />
-                <span className="wx-hs-core mono">{hs.code}</span>
-              </button>
-            ))}
-
+              {DRONE_HOTSPOTS.map((hs) => (
+                <button
+                  key={hs.id}
+                  type="button"
+                  className={`wx-hotspot ${activeId === hs.id ? 'active' : ''}`}
+                  style={{ left: `${hs.x}%`, top: `${hs.y}%` }}
+                  onClick={() => setActiveId(hs.id)}
+                  onPointerEnter={(e) => { if (e.pointerType === "mouse") setActiveId(hs.id); }}
+                  aria-pressed={activeId === hs.id}
+                  aria-label={isVi ? hs.titleVi : hs.titleEn}
+                >
+                  <span className="wx-hs-ring" />
+                  <span className="wx-hs-core mono">{hs.code}</span>
+                </button>
+              ))}
+            </div>
             <div className="wx-hs-card" key={active.id}>
               <div className="wx-hsc-top mono">
                 <span className="tag">{active.spec}</span>

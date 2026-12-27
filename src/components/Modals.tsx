@@ -16,7 +16,33 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { DispatchOrder, INITIAL_ORDERS, Lang, formatVnd } from '../data/wingxData';
+import { FlightRadar } from './FlightRadar';
 import './Modals.css';
+
+function Dialog({ label, onClose, children }: {
+  label: string;
+  onClose: () => void;
+  children: React.ReactNode;
+}) {
+  const ref = React.useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const el = ref.current!;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    el.showModal();
+    return () => {
+      el.close();
+      document.body.style.overflow = previous;
+    };
+  }, []);
+  return (
+    <dialog ref={ref} className="wx-modal-overlay" aria-label={label}
+      onCancel={e => { if (e.target === ref.current) onClose(); }}
+      onClick={e => { if (e.target === ref.current) onClose(); }}>
+      {children}
+    </dialog>
+  );
+}
 
 interface MissionHubModalProps {
   open: boolean;
@@ -51,8 +77,7 @@ export const MissionHubModal: React.FC<MissionHubModalProps> = ({
   // Live Radar Controls
   const [wind, setWind] = useState(18);
   const [hold, setHold] = useState(false);
-  const [progress, setProgress] = useState(32);
-  const [fwd, setFwd] = useState(true);
+  const [quoting, setQuoting] = useState(false);
   const [alertState, setAlertState] = useState<'pending' | 'cleared' | 'escalated'>('pending');
 
   // Booking State
@@ -60,45 +85,18 @@ export const MissionHubModal: React.FC<MissionHubModalProps> = ({
   const [tier, setTier] = useState<'pooled' | 'dedicated'>(initialTier);
   const [weight, setWeight] = useState(0.5);
   const [refCode, setRefCode] = useState('WX-DEMO-209');
-  const [deadline, setDeadline] = useState('14:00');
+  const [deadline, setDeadline] = useState('15:00');
   const [travel, setTravel] = useState(15);
-  const [slotId, setSlotId] = useState('13:00');
+  const [slotId, setSlotId] = useState('14:00');
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'warn' | 'err'; msg: string } | null>(null);
 
   useEffect(() => {
     if (open) {
+      setFeedback(null);
       setTab(initialTab);
       setTier(initialTier);
     }
   }, [open, initialTab, initialTier]);
-
-  useEffect(() => {
-    if (!open || hold || wind > 36) return;
-    const t = window.setInterval(() => {
-      setProgress((p) => {
-        if (fwd) {
-          if (p >= 95) { setFwd(false); return 95; }
-          return p + 1.8;
-        }
-        if (p <= 5) { setFwd(true); return 5; }
-        return p - 1.8;
-      });
-    }, 180);
-    return () => window.clearInterval(t);
-  }, [open, hold, wind, fwd]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', onKey);
-    return () => {
-      document.body.style.overflow = '';
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [open, onClose]);
 
   const effectiveHold = hold || wind > 36;
   const maxReadyMin = toMin(deadline) - travel;
@@ -124,9 +122,6 @@ export const MissionHubModal: React.FC<MissionHubModalProps> = ({
   if (!open) return null;
 
   const chosen = slotEval.find((s) => s.id === slotId) ?? slotEval[0];
-  const tt = progress / 100;
-  const ux = (1 - tt) * (1 - tt) * 100 + 2 * (1 - tt) * tt * 360 + tt * tt * 620;
-  const uy = (1 - tt) * (1 - tt) * 165 + 2 * (1 - tt) * tt * 72 + tt * tt * 138;
 
   const submitBooking = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -141,85 +136,92 @@ export const MissionHubModal: React.FC<MissionHubModalProps> = ({
       });
       return;
     }
-    if (!chosen.valid && weight <= 0.8) {
+    if (!chosen.valid || !clean) {
       setFeedback({
         type: 'err',
         msg: isVi
-          ? 'Chuyến không đạt điều kiện hạn giờ, tải trọng hoặc đang tạm dừng an toàn.'
+          ? 'Kiểm tra mã đơn, giờ nhận, chỗ trống, giới hạn 0,8 kg và trạng thái tạm dừng.'
           : 'Slot unavailable due to deadline, payload cap, or safety hold.',
       });
       return;
     }
 
-    const res = await fetch('/api/missions/quote', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ tier, weightKg: weight, refCode: clean, direction: dir }),
-    });
-    const data = (await res.json()) as {
-      ok: boolean;
-      error?: string;
-      orderId?: string;
-      existingOrderId?: string;
-      idempotentHit?: boolean;
-      fareVnd?: number;
-    };
-
-    if (!res.ok || !data.ok) {
-      setFeedback({
-        type: 'err',
-        msg: data.error || (isVi ? 'Không thể xử lý đơn.' : 'Unable to process quote.'),
+    setQuoting(true);
+    try {
+      const res = await fetch('/api/missions/quote', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tier, weightKg: weight, refCode: clean, direction: dir }),
       });
-      return;
-    }
-    if (data.idempotentHit && data.existingOrderId) {
+      const data = (await res.json()) as {
+        ok: boolean;
+        error?: string;
+        orderId?: string;
+        existingOrderId?: string;
+        idempotentHit?: boolean;
+        fareVnd?: number;
+      };
+
+      if (!res.ok || !data.ok) {
+        setFeedback({
+          type: 'err',
+          msg: data.error || (isVi ? 'Không thể xử lý đơn.' : 'Unable to process quote.'),
+        });
+        return;
+      }
+      if (data.idempotentHit && data.existingOrderId) {
+        setFeedback({
+          type: 'warn',
+          msg: isVi
+            ? `Chống trùng mã [${clean}]: trả về chuyến ${data.existingOrderId} đã có.`
+            : `Idempotency hit [${clean}]: existing order ${data.existingOrderId}.`,
+        });
+        return;
+      }
+
+      const price = data.fareVnd ?? (tier === 'pooled' ? 55000 : 280000);
+      const newOrder: DispatchOrder = {
+        id: data.orderId || `${dir === 'A_TO_B' ? 'WX-CG-' : 'WX-TA-'}${1041 + orders.length}`,
+        refCode: clean,
+        direction: dir,
+        service: tier,
+        sender: 'Khách Demo',
+        item: 'Kiện hỏa tốc',
+        weightKg: weight,
+        deadline,
+        slotTime: chosen.id,
+        arrivalEst: chosen.arrival,
+        price,
+        status: 'RECEIVED',
+      };
+      setOrders((prev) => [newOrder, ...prev]);
+      setRefCode(`WX-DEMO-${210 + orders.length}`);
       setFeedback({
-        type: 'warn',
+        type: 'ok',
         msg: isVi
-          ? `Chống trùng mã [${clean}]: trả về chuyến ${data.existingOrderId} đã có.`
-          : `Idempotency hit [${clean}]: existing order ${data.existingOrderId}.`,
+          ? `Đã tạo chuyến mô phỏng ${newOrder.id} (${formatVnd(price)}).`
+          : `Simulated booking ${newOrder.id} (${formatVnd(price)}).`,
       });
-      return;
+    } catch {
+      setFeedback({ type: 'err', msg: isVi ? 'Chưa thể tính cước. Hãy thử lại.' : 'Cannot calculate fare. Please try again.' });
+    } finally {
+      setQuoting(false);
     }
-
-    const price = data.fareVnd ?? (tier === 'pooled' ? 55000 : 280000);
-    const newOrder: DispatchOrder = {
-      id: data.orderId || `${dir === 'A_TO_B' ? 'WX-CG-' : 'WX-TA-'}${1041 + orders.length}`,
-      refCode: clean,
-      direction: dir,
-      service: tier,
-      sender: 'Khách Demo',
-      item: 'Kiện hỏa tốc',
-      weightKg: weight,
-      deadline,
-      slotTime: chosen.id,
-      arrivalEst: chosen.arrival,
-      price,
-      status: 'RECEIVED',
-    };
-    setOrders((prev) => [newOrder, ...prev]);
-    setRefCode(`WX-DEMO-${210 + orders.length}`);
-    setFeedback({
-      type: 'ok',
-      msg: isVi
-        ? `Đặt chuyến thành công ${newOrder.id} (${formatVnd(price)}) — xác thực qua Next.js API.`
-        : `Booked ${newOrder.id} (${formatVnd(price)}) — verified via Next.js API.`,
-    });
   };
 
   return (
-    <div className="wx-modal-overlay" onClick={onClose} role="dialog" aria-modal="true">
+    <Dialog label={isVi ? 'Mô phỏng điều phối' : 'Flight simulation'} onClose={onClose}>
       <div className="wx-hub-modal" onClick={(e) => e.stopPropagation()}>
         <div className="wx-hm-head">
           <div className="wx-hm-tabs">
             <button type="button" className={tab === 'radar' ? 'active' : ''} onClick={() => setTab('radar')}>
-              <Radio size={14} /> {isVi ? 'Live Radar & An toàn' : 'Live Radar & Safety'}
+              <Radio size={14} /> {isVi ? 'Radar mô phỏng' : 'Radar simulation'}
             </button>
             <button type="button" className={tab === 'booking' ? 'active' : ''} onClick={() => setTab('booking')}>
-              <Package size={14} /> {isVi ? 'Đặt chuyến thông minh' : 'Smart Slot Booking'}
+              <Package size={14} /> {isVi ? 'Thử đặt chuyến' : 'Try booking'}
             </button>
           </div>
-          <button type="button" className="wx-modal-close" onClick={onClose} aria-label="Close Mission Hub">
+          <button type="button" className="wx-modal-close" onClick={onClose} aria-label={isVi ? 'Đóng mô phỏng' : 'Close simulation'}>
             <X size={18} />
           </button>
         </div>
@@ -227,63 +229,30 @@ export const MissionHubModal: React.FC<MissionHubModalProps> = ({
         {tab === 'radar' ? (
           <div className="wx-hm-body">
             <div className="wx-hm-radar">
-              <div className="wx-hm-rtop mono">
-                <span>CG-TA-01 • ~10 KM • &lt;120m AGL</span>
-                <span style={{ color: effectiveHold ? 'var(--red-400)' : 'var(--emerald-400)' }}>
-                  {effectiveHold ? 'HOLD // GROUNDED' : fwd ? 'A → B NOMINAL' : 'B → A RETURN'}
-                </span>
-              </div>
-              <svg viewBox="0 0 720 250">
-                <path d="M 0 0 L 160 0 Q 185 110 140 190 L 175 250 L 0 250 Z" fill="#0b1f2c" stroke="rgba(56,189,248,0.28)" />
-                <path d="M 575 85 Q 640 50 700 85 Q 725 145 705 205 Q 635 235 585 190 Z" fill="#0b1f2c" stroke="rgba(56,189,248,0.28)" />
-                <path
-                  d="M 100 165 Q 360 72 620 138"
-                  fill="none"
-                  stroke={effectiveHold ? 'rgba(248,113,113,0.2)' : 'rgba(34,224,255,0.16)'}
-                  strokeWidth="22"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M 100 165 Q 360 72 620 138"
-                  fill="none"
-                  stroke={effectiveHold ? '#f87171' : '#22e0ff'}
-                  strokeWidth="2.4"
-                  strokeDasharray="8 6"
-                  className={effectiveHold ? '' : 'wx-flow-path'}
-                />
-                <circle cx="100" cy="165" r="8" fill="#22e0ff" />
-                <circle cx="620" cy="138" r="8" fill="#34d399" />
-                <text x="100" y="198" textAnchor="middle" fill="#e2e8f0" fontSize="12" fontWeight="700">
-                  {isVi ? 'CẦN GIỜ (A)' : 'CAN GIO (A)'}
-                </text>
-                <text x="620" y="172" textAnchor="middle" fill="#e2e8f0" fontSize="12" fontWeight="700">
-                  {isVi ? 'THẠNH AN (B)' : 'THANH AN (B)'}
-                </text>
-                <g transform={`translate(${ux}, ${uy})`}>
-                  <circle r="15" fill={effectiveHold ? 'rgba(248,113,113,0.2)' : 'rgba(34,224,255,0.22)'} />
-                  <polygon points={fwd ? '-7,-5 10,0 -7,5 -3,0' : '7,-5 -10,0 7,5 3,0'} fill="#fff" />
-                </g>
-              </svg>
+              <FlightRadar lang={lang} wind={wind}
+                mode={wind > 36 ? 'wind' : hold ? 'hold' : alertState === 'pending' ? 'thermal' : 'cruise'} />
               <div className="wx-hm-ctrls">
                 <div className="wx-hm-wind mono">
                   <Wind size={13} />
                   <span>{isVi ? `Gió: ${wind} km/h` : `Wind: ${wind} km/h`}</span>
-                  <input type="range" min="6" max="48" value={wind} onChange={(e) => setWind(Number(e.target.value))} />
+                  <input type="range" aria-label={isVi ? "Gió" : "Wind"} min="6" max="48" value={wind} onChange={(e) => setWind(Number(e.target.value))} />
                 </div>
                 <button
                   type="button"
                   className={`btn btn-sm ${hold ? 'btn-success' : 'btn-danger'}`}
+                  disabled={wind > 36}
                   onClick={() => setHold((v) => !v)}
                 >
                   {hold ? <PlayCircle size={13} /> : <PauseCircle size={13} />}
-                  <span>{hold ? (isVi ? 'MỞ LẠI BAY' : 'RESUME') : (isVi ? 'DỪNG KHẨN CẤP' : 'HOLD')}</span>
+                  <span>{wind > 36 ? (isVi ? 'Chờ gió giảm ≤ 36 km/h' : 'Wait for wind ≤ 36 km/h')
+                    : hold ? (isVi ? 'Mở lại bay' : 'Resume') : (isVi ? 'Dừng khẩn cấp' : 'Hold')}</span>
                 </button>
               </div>
             </div>
 
             <div className="wx-hm-side">
               <div className="wx-hm-panel">
-                <div className="mono lbl">{isVi ? `CHUYẾN ĐANG THEO DÕI (${orders.length})` : `ACTIVE MISSIONS (${orders.length})`}</div>
+                <div className="mono lbl">{isVi ? `ĐƠN MÔ PHỎNG (${orders.length})` : `SIMULATED PARCELS (${orders.length})`}</div>
                 <div className="wx-hm-orders">
                   {orders.slice(0, 4).map((o) => (
                     <div key={o.id} className="wx-hm-ord">
@@ -291,7 +260,8 @@ export const MissionHubModal: React.FC<MissionHubModalProps> = ({
                         <strong className="mono">{o.id}</strong>
                         <span>{o.direction === 'A_TO_B' ? 'A→B' : 'B→A'} • {o.slotTime} • {o.weightKg}kg</span>
                       </div>
-                      <span className="tag emerald">{o.status === 'IN_FLIGHT' ? 'FLYING' : o.status === 'READY_PICKUP' ? 'READY' : 'QUEUED'}</span>
+                      <span className="tag emerald">{o.status === 'IN_FLIGHT' ? (isVi ? 'Đang bay' : 'Flying')
+                          : o.status === 'READY_PICKUP' ? (isVi ? 'Đã đến' : 'Ready') : (isVi ? 'Đang chờ' : 'Queued')}</span>
                     </div>
                   ))}
                 </div>
@@ -301,7 +271,7 @@ export const MissionHubModal: React.FC<MissionHubModalProps> = ({
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span className="mono lbl"><Flame size={12} /> VISION ALERT (R&D)</span>
                   <span className={`tag ${alertState === 'pending' ? 'amber' : alertState === 'escalated' ? 'red' : 'emerald'}`}>
-                    {alertState.toUpperCase()}
+                    {isVi ? {pending: 'Chờ xử lý', cleared: 'Đã bỏ qua', escalated: 'Xác minh'}[alertState] : alertState.toUpperCase()}
                   </span>
                 </div>
                 <p>
@@ -350,7 +320,7 @@ export const MissionHubModal: React.FC<MissionHubModalProps> = ({
                   </select>
                 </label>
                 <label>
-                  <span>{isVi ? 'Mã đơn (test trùng: SHOP-MAI-01)' : 'Ref (dup: SHOP-MAI-01)'}</span>
+                  <span>{isVi ? 'Mã đơn' : 'Reference'}</span>
                   <input className="mono" value={refCode} onChange={(e) => setRefCode(e.target.value)} required />
                 </label>
                 <label>
@@ -368,15 +338,15 @@ export const MissionHubModal: React.FC<MissionHubModalProps> = ({
               </div>
 
               {feedback && (
-                <div className={`wx-hm-fb ${feedback.type}`}>
+                <div role="status" className={`wx-hm-fb ${feedback.type}`}>
                   {feedback.type === 'ok' ? <CheckCircle2 size={15} /> : feedback.type === 'warn' ? <AlertTriangle size={15} /> : <XCircle size={15} />}
                   <span>{feedback.msg}</span>
                 </div>
               )}
 
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                <button type="submit" className="btn btn-primary btn-sm">
-                  {isVi ? 'ĐẶT CHUYẾN DEMO' : 'CONFIRM BOOKING'}
+                <button type="submit" disabled={quoting} className="btn btn-primary btn-sm">
+                  {quoting ? '…' : isVi ? 'Tạo chuyến mô phỏng' : 'Simulate booking'}
                 </button>
                 <button type="button" className="btn btn-glass btn-sm" onClick={() => setRefCode('SHOP-MAI-01')}>
                   {isVi ? 'Thử chống trùng mã' : 'Test Duplicate'}
@@ -398,7 +368,7 @@ export const MissionHubModal: React.FC<MissionHubModalProps> = ({
                       <strong>{sl.id}</strong> → {sl.arrival}
                     </div>
                     <span className={`tag ${sl.valid ? 'emerald' : 'red'}`}>
-                      {sl.valid ? 'OK' : 'BLOCK'}
+                      {sl.valid ? (isVi ? 'Có thể đặt' : 'Available') : (isVi ? 'Đã chặn' : 'Blocked')}
                     </span>
                   </button>
                 ))}
@@ -411,7 +381,7 @@ export const MissionHubModal: React.FC<MissionHubModalProps> = ({
           </form>
         )}
       </div>
-    </div>
+    </Dialog>
   );
 };
 
@@ -425,7 +395,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ open, lang, onClose 
   const isVi = lang === 'vi';
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [role, setRole] = useState('Đối tác doanh nghiệp / B2B');
+  const [role, setRole] = useState('partner');
   const [msg, setMsg] = useState('');
   const [done, setDone] = useState(false);
 
@@ -445,79 +415,82 @@ export const ContactModal: React.FC<ContactModalProps> = ({ open, lang, onClose 
       });
       const data = (await res.json()) as { ok: boolean; error?: string; requestId?: string };
       if (!res.ok || !data.ok) {
-        setFormErr(data.error || (isVi ? 'Không thể gửi yêu cầu.' : 'Request failed.'));
+        setFormErr(isVi ? data.error || 'Không thể gửi yêu cầu.' : 'Please check your information and try again.');
         return;
       }
       setReqId(data.requestId ?? null);
       setDone(true);
+      setEmail('');
+      setMsg('');
+      setRole('partner');
     } catch {
-      setFormErr(isVi ? 'Lỗi kết nối API cục bộ.' : 'Local API error.');
+      setFormErr(isVi ? 'Chưa gửi được yêu cầu. Hãy kiểm tra kết nối và thử lại.' : 'Please check your connection and try again.');
     } finally {
       setSending(false);
     }
   };
 
   useEffect(() => {
-    if (!open) return;
-    document.body.style.overflow = 'hidden';
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', onKey);
-    return () => { document.body.style.overflow = ''; window.removeEventListener('keydown', onKey); };
-  }, [open, onClose]);
-
+    if (!open) {
+      if (done) setName('');
+      setDone(false);
+      setFormErr(null);
+    }
+  }, [open]);
   if (!open) return null;
 
   return (
-    <div className="wx-modal-overlay" onClick={onClose} role="dialog" aria-modal="true">
+    <Dialog label={isVi ? 'Liên hệ WingX' : 'Contact WingX'} onClose={onClose}>
       <div className="wx-contact-modal" onClick={(e) => e.stopPropagation()}>
         <div className="wx-hm-head">
           <div>
-            <span className="tag">{isVi ? 'EXECUTIVE BRIEFING' : 'EXECUTIVE BRIEFING'}</span>
+            <span className="tag">{isVi ? 'Liên hệ hợp tác' : 'Partnerships'}</span>
             <h3 style={{ marginTop: 8, color: '#fff', fontSize: 22 }}>
-              {isVi ? 'Kết nối đội ngũ sáng lập WingX' : 'Connect with WingX Leadership'}
+              {isVi ? 'Trao đổi cùng WingX' : 'Connect with WingX Leadership'}
             </h3>
           </div>
-          <button type="button" className="wx-modal-close" onClick={onClose} aria-label="Close modal">
+          <button type="button" className="wx-modal-close" onClick={onClose} aria-label={isVi ? 'Đóng biểu mẫu' : 'Close contact form'}>
             <X size={18} />
           </button>
         </div>
 
         {done ? (
-          <div className="wx-hm-fb ok" style={{ padding: 20 }}>
+          <div role="status" className="wx-hm-fb ok" style={{ padding: 20 }}>
             <CheckCircle2 size={20} />
             <div>
-              <strong>{isVi ? 'Đã ghi nhận lời mời trao đổi!' : 'Briefing request logged!'}</strong>
+              <strong>{isVi ? 'Đã lưu yêu cầu liên hệ.' : 'Briefing request logged!'}</strong>
               <p style={{ fontSize: 13, marginTop: 4 }}>
                 {isVi
-                  ? `Cảm ơn ${name}. Mã tham chiếu: ${reqId ?? 'OK'}. Đội ngũ WingX sẽ phản hồi qua ${email}.`
-                  : `Thank you ${name}. Ref: ${reqId ?? 'OK'}. We will follow up via ${email}.`}
+                  ? `Cảm ơn ${name}. Mã yêu cầu của bạn là ${reqId}.`
+                  : `Thank you ${name}. Your reference is ${reqId}.`}
               </p>
             </div>
           </div>
         ) : (
           <form className="wx-c-form" onSubmit={handleSend}>
-            <input placeholder={isVi ? 'Họ và tên *' : 'Full name *'} value={name} onChange={(e) => setName(e.target.value)} required />
-            <input type="email" placeholder={isVi ? 'Email công việc *' : 'Work email *'} value={email} onChange={(e) => setEmail(e.target.value)} required />
-            <select value={role} onChange={(e) => setRole(e.target.value)}>
-              <option>{isVi ? 'Đối tác doanh nghiệp / B2B' : 'Enterprise / Logistics Partner'}</option>
-              <option>{isVi ? 'Nhà đầu tư / Chương trình ươm tạo' : 'Investor / Accelerator'}</option>
-              <option>{isVi ? 'Cố vấn hàng không & pháp lý' : 'Aviation / Legal Advisor'}</option>
-              <option>{isVi ? 'Báo chí & truyền thông' : 'Press / Media'}</option>
-            </select>
-            <textarea rows={3} placeholder={isVi ? 'Nội dung trao đổi...' : 'How can we collaborate?'} value={msg} onChange={(e) => setMsg(e.target.value)} />
+            <label>{isVi ? 'Họ và tên' : 'Full name'}<input name="name" autoComplete="name" minLength={2} maxLength={100} value={name} onChange={(e) => setName(e.target.value)} required /></label>
+            <label>Email<input type="email" name="email" autoComplete="email" maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
+            <label>{isVi ? 'Bạn là' : 'Your role'}<select value={role} onChange={(e) => setRole(e.target.value)}>
+              <option value="partner">{isVi ? 'Đối tác doanh nghiệp / B2B' : 'Enterprise / Logistics Partner'}</option>
+              <option value="investor">{isVi ? 'Nhà đầu tư / Chương trình ươm tạo' : 'Investor / Accelerator'}</option>
+              <option value="advisor">{isVi ? 'Cố vấn hàng không & pháp lý' : 'Aviation / Legal Advisor'}</option>
+              <option value="media">{isVi ? 'Báo chí & truyền thông' : 'Press / Media'}</option>
+            </select></label>
+            <label>{isVi ? 'Nội dung trao đổi (tùy chọn)' : 'Message (optional)'}<textarea maxLength={1000} rows={3} value={msg} onChange={(e) => setMsg(e.target.value)} /></label>
+            <small>{isVi ? 'WingX lưu thông tin này để liên hệ về đề xuất của bạn.' : 'WingX stores these details to respond to your proposal.'}</small>
             {formErr && (
-              <div className="wx-hm-fb err">
+              <div role="alert" className="wx-hm-fb err">
                 <XCircle size={15} />
                 <span>{formErr}</span>
               </div>
             )}
             <button type="submit" className="btn btn-primary" style={{ width: '100%' }} disabled={sending}>
               <Send size={13} />
-              <span>{sending ? (isVi ? 'ĐANG GỬI...' : 'SENDING...') : (isVi ? 'GỬI YÊU CẦU (API DEMO)' : 'SEND REQUEST (API DEMO)')}</span>
+              <span>{sending ? (isVi ? 'Đang gửi…' : 'SENDING...') : (isVi ? 'Gửi yêu cầu' : 'Send request')}</span>
             </button>
           </form>
         )}
       </div>
-    </div>
+    </Dialog>
   );
 };

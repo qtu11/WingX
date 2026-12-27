@@ -23,18 +23,6 @@ export interface DispatchOrder {
   status: OrderStatus;
 }
 
-export const MARQUEE_ITEMS = [
-  'WINGX AI ORCHESTRATION',
-  'CAN GIO ↔ THANH AN',
-  'VTOL AUTONOMOUS CARGO',
-  'TWO-WAY SMART POOLING',
-  'DECREE 288/2025 READY',
-  'HUMAN-IN-THE-LOOP <120m',
-  'VISION ALERT THERMAL R&D',
-  'ONE-CODE LOGISTICS API',
-  'PIONER 2026 • UEF HCMC',
-];
-
 export const DRONE_HOTSPOTS = [
   {
     id: 'gimbal',
@@ -49,8 +37,8 @@ export const DRONE_HOTSPOTS = [
   },
   {
     id: 'rotors',
-    x: 61,
-    y: 28,
+    x: 55,
+    y: 33,
     code: '02',
     titleVi: 'Hệ thống 4 Rotor nâng VTOL',
     titleEn: 'Quad-Rotor VTOL Lift',
@@ -60,8 +48,8 @@ export const DRONE_HOTSPOTS = [
   },
   {
     id: 'body',
-    x: 78,
-    y: 44,
+    x: 62,
+    y: 47,
     code: '03',
     titleVi: 'Khí động học sợi carbon',
     titleEn: 'Carbon Aerodynamic Frame',
@@ -85,15 +73,15 @@ export const DRONE_HOTSPOTS = [
 export const MISSIONS = [
   {
     code: '01',
-    titleVi: 'Bưu chính & TMĐT',
+    titleVi: 'Bưu kiện nhỏ',
     titleEn: 'Postal & E-Commerce',
-    descVi: 'Kết nối chặng hỏa tốc qua biển cho shop phụ liệu, linh kiện và kiện nhỏ lỡ chuyến đò.',
+    descVi: 'Phụ liệu, linh kiện thay thế và đơn hàng nhỏ cần giao trong ngày.',
     descEn: 'Express coastal rescue legs for light parcels and urgent same-day merchant shipments.',
     tag: 'EXPRESS',
   },
   {
     code: '02',
-    titleVi: 'Vật tư Y tế',
+    titleVi: 'Vật tư y tế',
     titleEn: 'Medical Logistics',
     descVi: 'Rút ngắn thời gian vận chuyển thuốc thiết yếu và mẫu xét nghiệm theo quy trình chuyên môn.',
     descEn: 'Rapid delivery of essential medicines and lab samples under verified handling protocols.',
@@ -101,17 +89,17 @@ export const MISSIONS = [
   },
   {
     code: '03',
-    titleVi: 'Kết nối Đảo & Địa hình khó',
+    titleVi: 'Hàng thiết yếu',
     titleEn: 'Island & Remote Links',
-    descVi: 'Cầu nối hàng không tầm thấp bổ trợ giao thông mặt nước và khu vực dễ gián đoạn.',
+    descVi: 'Đồ dùng gọn nhẹ và giấy tờ cần gửi gấp giữa các chuyến đò.',
     descEn: 'Low-altitude bridge complementing maritime ferries and isolated communities.',
     tag: 'CORRIDOR',
   },
   {
     code: '04',
-    titleVi: 'Giám sát & Cảnh báo sớm',
+    titleVi: 'Cảnh báo nhiệt',
     titleEn: 'Early Thermal Alert',
-    descVi: 'Định hướng mở rộng Vision Alert hỗ trợ phát hiện khói/nhiệt tại rừng ngập mặn, ven biển.',
+    descVi: 'Hướng nghiên cứu bổ sung cho UAV là phát hiện khói và điểm nóng tại rừng ngập mặn.',
     descEn: 'R&D thermal/smoke flagging supporting forest and coastal safety authorities.',
     tag: 'R&D MODULE',
   },
@@ -127,8 +115,8 @@ export const SERVICE_TIERS = [
     unitVi: '/ kiện ≤ 0,8 kg',
     unitEn: '/ parcel ≤ 0.8 kg',
     featured: true,
-    badgeVi: 'PHỔ BIẾN',
-    badgeEn: 'POPULAR',
+    badgeVi: 'GHÉP ĐƠN',
+    badgeEn: 'SHARED',
     descVi: 'Tối ưu cho cửa hàng và cá nhân cần giao gấp hai chiều Cần Giờ ↔ Thạnh An.',
     descEn: 'Ideal for merchants and urgent personal parcels across both shores.',
     featuresVi: [
@@ -221,9 +209,9 @@ export const ROADMAP_STEPS = [
   },
   {
     step: '03',
-    periodVi: 'Có điều kiện phép',
-    periodEn: 'Permit-Gated',
-    titleVi: 'Pilot có kiểm soát',
+    periodVi: 'Bay thử',
+    periodEn: 'Pilot',
+    titleVi: 'Thử nghiệm có kiểm soát',
     titleEn: 'Controlled Pilot',
     descVi: 'Bay thử nghiệm cùng đơn vị đủ năng lực sau khi hoàn tất cấp phép, bảo hiểm và thẩm định an toàn.',
     descEn: 'Supervised test flights with certified operators following full permit & safety sign-off.',
@@ -233,7 +221,7 @@ export const ROADMAP_STEPS = [
     step: '04',
     periodVi: 'Thương mại hóa',
     periodEn: 'Launch',
-    titleVi: 'Vận hành tuyến A–B',
+    titleVi: 'Vận hành tuyến Cần Giờ – Thạnh An',
     titleEn: 'Corridor A–B Live',
     descVi: 'Cung ứng dịch vụ hỏa tốc lặp lại cho cửa hàng, cá nhân và đối tác trên hành lang được phê duyệt.',
     descEn: 'Recurring express service for local shops, residents, and authorized partners.',
@@ -251,81 +239,66 @@ export const ROADMAP_STEPS = [
   },
 ];
 
-export const COMPLIANCE_BADGES = [
-  {
-    code: 'NĐ 288/2025',
-    titleVi: 'Khung quản lý UAV Việt Nam',
-    titleEn: 'Vietnam UAV Decree',
-    descVi: 'Tuân thủ mốc 120m (Mẫu số 06), đăng ký & phép bay từng nhiệm vụ.',
-    descEn: 'Respects <120m threshold (Form 06) and per-mission approvals.',
-  },
-  {
-    code: 'CLASS B',
-    titleVi: 'Giấy phép điều khiển ≥ 2 kg',
-    titleEn: 'Class B Pilot License',
-    descVi: 'Nhân sự vận hành đạt chuẩn theo Điều 27 trước khi bay thực địa.',
-    descEn: 'Certified remote pilots per Art. 27 prior to field flight.',
-  },
-  {
-    code: 'POSTAL LAW',
-    titleVi: 'Luật Bưu chính & Bảo hiểm',
-    titleEn: 'Postal Law & Liability',
-    descVi: 'Minh bạch bồi thường, trách nhiệm hàng hóa và bảo hiểm bên thứ ba.',
-    descEn: 'Clear cargo liability, SLA terms, and 3rd-party coverage.',
-  },
-  {
-    code: 'NĐ 356/2025',
-    titleVi: 'Bảo vệ Dữ liệu & Hình ảnh',
-    titleEn: 'Data & Privacy Shield',
-    descVi: 'Mã hóa ẩn danh, phân quyền RBAC và kiểm soát quyền ghi hình.',
-    descEn: 'Anonymized logs, RBAC access, and imaging consent controls.',
-  },
-];
+export interface FoundingMember {
+  name: string;
+  initials: string;
+  avatar?: string;
+  roleVi: string;
+  roleEn: string;
+  deptVi: string;
+  deptEn: string;
+  badge: string;
+}
 
-export const FOUNDING_TEAM = [
+export const FOUNDING_TEAM: FoundingMember[] = [
   {
     name: 'Nguyễn Quang Tú',
     initials: 'NT',
-    roleVi: 'Founder & Team Lead',
-    roleEn: 'Founder & Team Lead',
-    deptVi: 'Tài chính – Ngân hàng • UEF',
-    deptEn: 'Finance & Banking • UEF',
+    avatar: '/images/team-quang-tu.jpg?v=2',
+    roleVi: 'Đội trưởng',
+    roleEn: 'Team Lead',
+    deptVi: 'Tài chính – Ngân hàng – Năm 2',
+    deptEn: 'Finance & Banking – Year 2',
     badge: 'CEO Innovators 2026 • HIST Top 3',
   },
   {
     name: 'Nguyễn Đức Minh',
     initials: 'NM',
-    roleVi: 'Product & AI Systems',
-    roleEn: 'Product & AI Systems',
-    deptVi: 'Tài chính – Ngân hàng • UEF',
-    deptEn: 'Finance & Banking • UEF',
+    avatar: '/images/team-duc-minh.jpg',
+    roleVi: 'Sản phẩm',
+    roleEn: 'Product',
+    deptVi: 'Tài chính – Ngân hàng – Năm 3',
+    deptEn: 'Finance & Banking – Year 3',
     badge: 'Top 6 UEF President 2026',
   },
   {
     name: 'Bùi Ngọc Thư',
     initials: 'BT',
-    roleVi: 'Operations & Logistics',
-    roleEn: 'Operations & Logistics',
-    deptVi: 'Logistics & Chuỗi cung ứng • UEF',
-    deptEn: 'Logistics & Supply Chain • UEF',
+    avatar: '/images/team-ngoc-thu.jpg',
+    roleVi: 'Vận hành',
+    roleEn: 'Operations',
+    deptVi: 'Logistics – Năm 4',
+    deptEn: 'Logistics – Year 4',
     badge: 'Cat Lai Port Study Tour',
   },
   {
     name: 'Huỳnh Ngọc Bảo Vy',
     initials: 'BV',
-    roleVi: 'Planning & Governance',
-    roleEn: 'Planning & Governance',
-    deptVi: 'Kế toán • UEF',
-    deptEn: 'Accounting • UEF',
+    avatar: '/images/team-bao-vy.jpg',
+    roleVi: 'Tài chính',
+    roleEn: 'Finance',
+    deptVi: 'Kế toán – Năm 1',
+    deptEn: 'Accounting – Year 1',
     badge: 'Audit & Risk Modeling',
   },
   {
     name: 'Lê Yến Trang',
     initials: 'LT',
-    roleVi: 'Field Data & Growth',
-    roleEn: 'Field Data & Growth',
-    deptVi: 'Kế toán • UEF',
-    deptEn: 'Accounting • UEF',
+    avatar: '/images/team-yen-trang.jpg',
+    roleVi: 'Thực địa',
+    roleEn: 'Field Ops',
+    deptVi: 'Kế toán – Năm 1',
+    deptEn: 'Accounting – Year 1',
     badge: 'Dual-Shore Insights',
   },
 ];

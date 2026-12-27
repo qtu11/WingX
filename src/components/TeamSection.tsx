@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React from 'react';
 import { ArrowRight, Play } from 'lucide-react';
@@ -28,37 +28,52 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
       <div className="container">
         <div ref={head.ref} className={`wx-sec-head center reveal ${head.visible ? 'in' : ''}`}>
           <div className="eyebrow">
-            <span>{isVi ? '06 • ĐỘI NGŨ SÁNG LẬP' : '06 • LEADERSHIP'}</span>
+            <span>{isVi ? '06 / Đội ngũ sáng lập' : '06 / Founding team'}</span>
           </div>
           <h2 className="wx-sec-title">
             {isVi ? (
-              <>Đội ngũ <span className="text-gradient">WingX — UEF.</span></>
+              <>Những người xây dựng <span className="text-gradient">WingX</span></>
             ) : (
               <>Built by <span className="text-gradient">WingX — UEF.</span></>
             )}
           </h2>
           <p className="wx-sec-sub">
             {isVi
-              ? 'Kết hợp tư duy Tài chính, Quản trị dữ liệu và Vận hành chuỗi cung ứng — đồng hành cùng chuyên gia hàng không và pháp lý.'
-              : 'Combining Finance, Data Systems, and Supply Chain expertise alongside aviation and regulatory advisors.'}
+              ? 'WingX là dự án PIONER 2026 của nhóm sinh viên Trường Đại học Kinh tế – Tài chính TP.HCM (UEF).'
+              : 'WingX is a PIONER 2026 project by students at the University of Economics and Finance in Ho Chi Minh City.'}
           </p>
         </div>
 
         <div ref={tg.ref} className={`wx-team-grid reveal d1 ${tg.visible ? 'in' : ''}`}>
           {FOUNDING_TEAM.map((m) => (
             <SpotlightCard key={m.name} className="wx-tm-card">
-              <div className="wx-tm-avatar mono">{m.initials}</div>
-              <h4>{m.name}</h4>
-              <span className="wx-tm-role">{isVi ? m.roleVi : m.roleEn}</span>
-              <span className="wx-tm-dept">{isVi ? m.deptVi : m.deptEn}</span>
-              <span className="wx-tm-badge mono">{m.badge}</span>
+              <div className="wx-tm-portrait">
+                {m.avatar ? (
+                  <img
+                    src={m.avatar}
+                    alt={m.name}
+                    width={480}
+                    height={600}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ) : (
+                  <span className="wx-tm-fallback mono">{m.initials}</span>
+                )}
+              </div>
+              <div className="wx-tm-body">
+                <span className="wx-tm-role">{isVi ? m.roleVi : m.roleEn}</span>
+                <h4>{m.name}</h4>
+                <span className="wx-tm-dept">{isVi ? m.deptVi : m.deptEn}</span>
+                <span className="wx-tm-badge mono">{m.badge}</span>
+              </div>
             </SpotlightCard>
           ))}
         </div>
 
         {/* Dramatic Executive Closing Banner */}
         <div ref={cta.ref} className={`wx-cta-banner reveal d1 ${cta.visible ? 'in' : ''}`}>
-          <img src="/images/team-control.jpg" alt="" className="wx-cta-bg" aria-hidden="true" />
+          <img loading="lazy" src="/images/team-control.jpg" alt="" className="wx-cta-bg" aria-hidden="true" />
           <div className="wx-cta-shade" aria-hidden="true" />
           <div className="wx-cta-inner">
             <div className="eyebrow">
@@ -67,21 +82,21 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
             </div>
             <h2>
               {isVi
-                ? 'Sẵn sàng kết nối không gian tầm thấp Việt Nam.'
+                ? 'Cùng WingX thử nghiệm tuyến đầu tiên'
                 : 'Shaping Vietnam’s low-altitude logistics network.'}
             </h2>
             <p>
               {isVi
-                ? 'Trải nghiệm trực tiếp hệ thống điều phối Mission Hub hoặc đặt lịch trao đổi riêng cùng đội ngũ sáng lập để nhận bộ hồ sơ đầy đủ.'
-                : 'Experience the interactive Mission Hub demo or request a private briefing and full dossier from the founding team.'}
+                ? 'Chúng tôi muốn lắng nghe các cửa hàng, đơn vị vận chuyển và đối tác UAV có nhu cầu giao nhận giữa Cần Giờ và Thạnh An.'
+                : 'We would like to hear from local shops, carriers and UAV operators interested in the Can Gio – Thanh An route.'}
             </p>
             <div className="wx-cta-btns">
               <button type="button" className="btn btn-primary" onClick={onOpenHub}>
                 <Play size={12} fill="currentColor" />
-                <span>{isVi ? 'MỞ MISSION HUB DEMO' : 'LAUNCH MISSION HUB'}</span>
+                <span>{isVi ? 'Xem mô phỏng' : 'Try simulation'}</span>
               </button>
               <button type="button" className="btn btn-glass" onClick={onOpenContact}>
-                <span>{isVi ? 'ĐẶT LỊCH TRAO ĐỔI' : 'REQUEST BRIEFING'}</span>
+                <span>{isVi ? 'Liên hệ hợp tác' : 'Get in touch'}</span>
                 <ArrowRight size={14} />
               </button>
             </div>

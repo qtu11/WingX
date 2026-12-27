@@ -1,118 +1,115 @@
-﻿'use client';
+'use client';
 
-import React, { useEffect, useState } from 'react';
-import { Menu, X, Radio } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, Check, ChevronDown, Globe2, Menu, X } from 'lucide-react';
 import { Lang } from '../data/wingxData';
 import { WingXLogo } from './WingXLogo';
-import { useScrollProgress } from '../hooks/useMotion';
 import './Navbar.css';
 
 interface NavbarProps {
   lang: Lang;
   onToggleLang: () => void;
-  onOpenHub: () => void;
+  onContact: () => void;
 }
 
-const NAV_ITEMS = [
-  { href: '#vision', vi: 'TẦM NHÌN', en: 'VISION' },
-  { href: '#technology', vi: 'CÔNG NGHỆ', en: 'TECHNOLOGY' },
-  { href: '#fleet', vi: 'ĐỘI BAY', en: 'FLEET' },
-  { href: '#missions', vi: 'ỨNG DỤNG', en: 'MISSIONS' },
-  { href: '#roadmap', vi: 'LỘ TRÌNH', en: 'ROADMAP' },
-  { href: '#team', vi: 'ĐỘI NGŨ', en: 'TEAM' },
+const sections = [
+  { id: 'top', vi: 'Tổng quan', en: 'Overview' },
+  { id: 'technology', vi: 'Công nghệ', en: 'Technology' },
+  { id: 'fleet', vi: 'Đội bay', en: 'Aircraft' },
+  { id: 'missions', vi: 'Dịch vụ', en: 'Services' },
+  { id: 'roadmap', vi: 'Lộ trình', en: 'Roadmap' },
+  { id: 'team', vi: 'Đội ngũ', en: 'Team' },
 ];
 
-export const Navbar: React.FC<NavbarProps> = ({ lang, onToggleLang, onOpenHub }) => {
-  const [scrolled, setScrolled] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const progress = useScrollProgress();
+export function Navbar({ lang, onToggleLang, onContact }: NavbarProps) {
+  const vi = lang === 'vi';
+  const [active, setActive] = useState('top');
+  const [menu, setMenu] = useState<'language' | 'mobile' | null>(null);
+  const header = useRef<HTMLElement>(null);
+  const globe = useRef<HTMLButtonElement>(null);
+  const burger = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => { document.documentElement.lang = lang }, [lang]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    const nodes = sections.map(({ id }) => document.getElementById(id)!);
+    const update = () => {
+      header.current?.classList.toggle('scrolled', window.scrollY > 32);
+      const current = nodes.filter(el => el.getBoundingClientRect().top <= window.innerHeight * .35);
+      setActive(current.at(-1)?.id ?? 'top');
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
   }, []);
 
-  return (
-    <>
-      <div className="scroll-rail" aria-hidden="true">
-        <div
-          className="scroll-rail-fill"
-          style={{ transform: `scaleX(${progress})` }}
-        />
-      </div>
+  useEffect(() => {
+    if (!menu) return;
+    const close = (ev: Event) => {
+      if (!header.current?.contains(ev.target as Node)) setMenu(null);
+    };
+    const escape = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape') {
+        (menu === 'language' ? globe : burger).current?.focus();
+        setMenu(null);
+      }
+    };
+    document.addEventListener('pointerdown', close);
+    document.addEventListener('focusin', close);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', close);
+      document.removeEventListener('focusin', close);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [menu]);
 
-      <header className={`wx-nav ${scrolled ? 'scrolled' : ''}`}>
-        <div className="container wx-nav-inner">
-          <a href="#top" className="wx-nav-brand" onClick={() => setMobileOpen(false)}>
-            <WingXLogo />
-          </a>
-
-          <nav className="wx-nav-links" aria-label="Primary navigation">
-            {NAV_ITEMS.map((item) => (
-              <a key={item.href} href={item.href} className="wx-nav-link">
-                {lang === 'vi' ? item.vi : item.en}
-              </a>
-            ))}
-          </nav>
-
-          <div className="wx-nav-actions">
-            <button type="button" className="btn btn-primary btn-sm wx-hub-btn" onClick={onOpenHub}>
-              <Radio size={12} />
-              <span>{lang === 'vi' ? 'MISSION HUB' : 'MISSION HUB'}</span>
-            </button>
-
-            <button
-              type="button"
-              className="wx-lang-btn mono"
-              onClick={onToggleLang}
-              aria-label="Toggle language"
-            >
-              <span className={lang === 'vi' ? 'on' : ''}>VN</span>
-              <span className="sep">/</span>
-              <span className={lang === 'en' ? 'on' : ''}>EN</span>
-            </button>
-
-            <button
-              type="button"
-              className="wx-burger"
-              aria-label="Open menu"
-              onClick={() => setMobileOpen((v) => !v)}
-            >
-              {mobileOpen ? <X size={19} /> : <Menu size={19} />}
-            </button>
-          </div>
-        </div>
-
-        {mobileOpen && (
-          <div className="wx-mobile-drawer">
-            <div className="container wx-mobile-links">
-              {NAV_ITEMS.map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  className="wx-mobile-link"
-                  onClick={() => setMobileOpen(false)}
-                >
-                  {lang === 'vi' ? item.vi : item.en}
-                </a>
-              ))}
-              <button
-                type="button"
-                className="btn btn-primary"
-                style={{ width: '100%', marginTop: 10 }}
-                onClick={() => {
-                  setMobileOpen(false);
-                  onOpenHub();
-                }}
-              >
-                <Radio size={14} />
-                <span>{lang === 'vi' ? 'MỞ MISSION HUB DEMO' : 'LAUNCH MISSION HUB'}</span>
-              </button>
-            </div>
-          </div>
-        )}
-      </header>
-    </>
+  const nav = (
+    <nav aria-label={vi ? 'Điều hướng chính' : 'Main navigation'}>
+      {sections.map(s => (
+        <a key={s.id} href={'#' + s.id} onClick={() => setMenu(null)}
+          aria-current={s.id === active ? 'location' : undefined}>{s[lang]}</a>
+      ))}
+    </nav>
   );
-};
+
+  return (
+    <header className={'wx-nav' + (menu ? ' expanded' : '')} ref={header}>
+      <div className="container wx-nav-inner">
+        <a href="#top" onClick={() => setMenu(null)}><WingXLogo /></a>
+        {nav}
+        <div className="wx-nav-actions">
+          <div className="wx-lang">
+            <button ref={globe} aria-label={vi ? 'Ngôn ngữ' : 'Language'}
+              aria-expanded={menu === 'language'} onClick={() => setMenu(menu === 'language' ? null : 'language')}>
+              <Globe2 size={18} strokeWidth={1.7} /> {vi ? 'VI' : 'EN'} <ChevronDown size={14} />
+            </button>
+            {menu === 'language' && <div className="wx-lang-list">
+              {(['vi','en'] as const).map(l => (
+                <button key={l} lang={l} aria-pressed={lang === l} onClick={() => {
+                  if (l !== lang) onToggleLang();
+                  setMenu(null);
+                  globe.current?.focus();
+                }}>
+                  {l === 'vi' ? 'Tiếng Việt' : 'English'} {l === lang && <Check size={16} />}
+                </button>
+              ))}
+            </div>}
+          </div>
+          <button className="wx-contact" onClick={() => { setMenu(null); onContact(); }}>
+            {vi ? 'Liên hệ' : 'Contact'} <ArrowUpRight size={18} />
+          </button>
+          <button className="wx-burger" ref={burger} aria-label="Menu" aria-expanded={menu === 'mobile'}
+            onClick={() => setMenu(menu === 'mobile' ? null : 'mobile')}>
+            {menu === 'mobile' ? <X /> : <Menu />}
+          </button>
+        </div>
+      </div>
+      {menu === 'mobile' && <div className="container wx-mobile">{nav}</div>}
+    </header>
+  );
+}

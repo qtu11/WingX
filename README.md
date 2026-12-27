@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./public/images/hero-uav.jpg" alt="WingX VTOL Autonomous UAV over Can Gio - Thanh An Coastal Strait" width="100%" />
+  <img src="./public/images/wingx-flight.webp" alt="Minh họa UAV chở hàng của WingX" width="100%" />
 </p>
 
 # WingX — AI-Integrated Autonomous UAV Logistics Platform
@@ -29,13 +29,11 @@ WingX không thay thế tàu thuyền, xe tải hay mạng lưới bưu chính h
 
 ## 2. Giao diện thực tế & Bộ hình ảnh hệ thống
 
-### Giao diện website — Sân khấu Đội bay tương tác Hotspot
+### Trang giới thiệu song ngữ
 
-<p align="center">
-  <img src="./public/images/preview-fleet.jpg" alt="WingX Next.js Live Website Preview - Fleet Hotspot Stage" width="100%" />
-</p>
+[Ảnh chụp trên máy tính](./docs/WingX-desktop.jpg) · [Ảnh chụp trên điện thoại](./docs/WingX-mobile.jpg)
 
-*Chụp từ giao diện Next.js thực tế: thanh điều hướng kính mờ song ngữ VN/EN, sân khấu UAV VTOL với 4 điểm chạm tương tác (Gimbal, 4 Rotor VTOL, Thân Carbon, Khoang hàng kín 3–5 kg) và dải thông số kỹ thuật tối giản.*
+Ba cảnh tương tác giới thiệu phương tiện bay, trạm giao nhận và trung tâm điều phối. Bấm đường bay trên ảnh mở đầu để mở mô phỏng. Người dùng có thể vuốt ngang hoặc chọn nút chuyển cảnh. Hình ảnh quan sát từ trên cao là minh họa ý tưởng.
 
 ### Thư viện hình ảnh ý tưởng & cảm biến
 
@@ -49,20 +47,21 @@ WingX không thay thế tàu thuyền, xe tải hay mạng lưới bưu chính h
 
 ## 3. Tính năng & Hiệu ứng nổi bật
 
-- **Thanh tiến trình cuộn & Navbar kính mờ** (`src/components/Navbar.tsx`): chuyển đổi song ngữ trực tiếp **VN / EN** trên toàn trang.
-- **Hero không gian 3D & Canvas Radar** (`HeroSection.tsx`, `AmbientCanvas.tsx`): mạng hạt radar kết nối theo vị trí chuột, khung UAV nghiêng 3D (tilt + specular highlight), telemetry mô phỏng (`<120m`) và cửa sổ ảnh nhiệt `thermal-scan.jpg` khóa đúng 2 điểm nhiệt.
-- **Dải Marquee vô tận** (`MarqueeStrip.tsx`) & **Scroll-Reveal nối tiếp** (`src/hooks/useMotion.ts`), tự động tắt chuyển động khi người dùng bật `prefers-reduced-motion`.
-- **Tầm nhìn & Chỉ số đếm mượt** (`VisionSection.tsx`): số liệu bối cảnh ngành bưu chính (`87.000 tỷ`, `4,2 tỷ bưu gửi`) và thương mại điện tử Việt Nam (`$31B`, `+25,5%`).
+- **Thanh điều hướng** đánh dấu khu vực đang xem, hỗ trợ tiếng Việt và tiếng Anh.
+- **Phần mở đầu** dùng ảnh WebP, chuyển động theo con trỏ và đường bay tương tác. Hiệu ứng tự giảm khi bật chế độ giảm chuyển động trên thiết bị.
+- **Hành trình kiện hàng** cho phép chọn từng bước từ nhận kiện, ghép chuyến đến bàn giao và ghép chiều về.
 - **Bento Grid phát sáng theo chuột** (`TechBentoSection.tsx`, `SpotlightCard.tsx`):
-  - Radar tuyến bay trực tuyến với 3 chế độ: `Bay thường`, `Gió lớn`, `Điểm nhiệt`.
+  - [Radar mô phỏng trên máy tính](./docs/WingX-radar.png) và [điện thoại](./docs/WingX-radar-mobile.png) có ba chế độ `Bay thường`, `Gió lớn`, `Điểm nhiệt`. Truy cập `/#radar` để xem thẳng phần này.
+  - Kéo thanh tiến trình để xem một vị trí trên chặng bay và nhấn phát để tiếp tục. Nét liền thể hiện đoạn đã bay. Nét đứt thể hiện đoạn còn lại. Chế độ gió lớn giữ nguyên vị trí và khóa thanh kéo.
+  - Nền vùng cửa biển do AI tạo để minh họa. Quãng đường tính theo tiến trình mô phỏng trên chặng 10 km. Thời gian phát được rút ngắn và thông số hiển thị là dữ liệu minh họa.
   - Thanh kéo so sánh trực tiếp lớp **Quang học (EO)** và **Ảnh nhiệt (FLIR)**.
   - Mô phỏng ghép chỗ 2 chiều `A → B` / `B → A`, vòng sóng an toàn HITL `<120m` và luồng dữ liệu API.
 - **Đội bay tương tác Hotspot** (`DroneShowcaseSection.tsx`): 4 điểm chạm trực tiếp trên thân `drone-cargo.jpg`.
-- **Ứng dụng & 3 gói dịch vụ công khai** (`MissionsSection.tsx`):
+- **Ứng dụng & 3 gói dịch vụ dự kiến** (`MissionsSection.tsx`):
   - `Ghép hỏa tốc`: `55.000đ / kiện ≤ 0,8 kg`
   - `Chuyến riêng`: `280.000đ / vòng ưu tiên`
   - `Đối tác B2B`: `Theo hợp đồng SLA`
-- **Mission Hub Demo & Executive Briefing dạng Modal** (`Modals.tsx`): trải nghiệm radar điều phối, thử gió vượt ngưỡng / nút dừng khẩn cấp (`HOLD`), xác minh cảnh báo nhiệt Vision Alert (R&D) và đặt chuyến kết nối API backend thực.
+- **Mission Hub Demo & Executive Briefing dạng Modal** (`Modals.tsx`): trải nghiệm radar điều phối, thử gió vượt ngưỡng / nút dừng khẩn cấp (`HOLD`), xác minh cảnh báo nhiệt Vision Alert (R&D) và tính cước mô phỏng qua API. Danh sách đơn thử chỉ tồn tại trong phiên trang hiện tại.
 
 ---
 
@@ -85,14 +84,13 @@ Wingx/
 │   │   ├── api/
 │   │   │   ├── briefing/route.ts        # API tiếp nhận yêu cầu kết nối đối tác
 │   │   │   └── missions/quote/route.ts  # API báo giá, kiểm tải & chống trùng mã
-│   │   ├── layout.tsx                   # Root layout, SEO metadata, next/font/google
+│   │   ├── layout.tsx                   # Root layout, SEO metadata, Fontsource
 │   │   └── page.tsx                     # Entry point prerender tĩnh
 │   ├── components/
-│   │   ├── AmbientCanvas.tsx            # Canvas hạt radar tương tác chuột
 │   │   ├── DroneShowcaseSection.tsx     # Sân khấu UAV & 4 hotspot tương tác
+│   │   ├── FlightRadar.tsx & .css       # Bản đồ mô phỏng dùng chung cho trang và Mission Hub
 │   │   ├── Footer.tsx
 │   │   ├── HeroSection.tsx & .css
-│   │   ├── MarqueeStrip.tsx
 │   │   ├── MissionsSection.tsx
 │   │   ├── Modals.tsx & .css            # Mission Hub Demo & Briefing Modal
 │   │   ├── Navbar.tsx & .css
@@ -107,7 +105,7 @@ Wingx/
 │   ├── data/
 │   │   └── wingxData.ts                 # Dữ liệu sản phẩm, tuyến bay, lộ trình & đội ngũ
 │   ├── hooks/
-│   │   └── useMotion.ts                 # useScrollReveal, useScrollProgress, useTilt3D, useCountUp
+│   │   └── useMotion.ts                 # useScrollReveal, useFlightProgress
 │   └── styles/
 │       ├── global.css
 │       └── tokens.css                   # Hệ biến thiết kế dark aerospace
@@ -143,8 +141,11 @@ netstat -ano | findstr :3000
 taskkill /PID <PID_HIEN_THI> /F
 ```
 
-### Triển khai (Deploy)
-Thư mục gốc của dự án tương thích trực tiếp với **Vercel** (`Build Command: npm run build`, không cần cấu hình thêm). `next.config.ts` đã đặt `images.unoptimized: true` để tương thích mọi môi trường hosting tĩnh/container.
+### Triển khai
+
+Chạy Next.js với Node.js và thư mục làm việc có quyền ghi. Biểu mẫu hợp tác ghi từng yêu cầu thành một dòng JSON trong `.wingx/briefings.jsonl` ở thư mục gốc, ngoài `public` và được Git bỏ qua. Chỉ cấp quyền đọc cho người phụ trách. Website chưa gửi email thông báo. Nếu máy chủ không ghi được, biểu mẫu báo lỗi và API trả HTTP 503.
+
+Khi triển khai trên môi trường không có ổ đĩa bền vững, hãy thay phần lưu tệp trong `src/app/api/briefing/route.ts` bằng kho dữ liệu dùng chung trước khi nhận thông tin thật.
 
 ---
 
@@ -236,4 +237,4 @@ Lộ trình 5 giai đoạn theo cổng quyết định (Stage-Gate): **Khảo s�
   - `WingX_Business_Plan.docx`
   - `WingX_Marketing_Plan.docx`
   - `WingX_Financial_Plan.xlsx`
-- **Lưu ý phạm vi demo**: toàn bộ hình ảnh phương tiện, ảnh nhiệt FLIR, telemetry bay và các API route trên bản web mang tính minh họa khái niệm/mô phỏng phục vụ thuyết trình **PIONER 2026**, không đại diện cho chuyến bay thương mại hoặc hợp đồng đã ký kết.
+- **Lưu ý phạm vi demo**: toàn bộ hình ảnh phương tiện, ảnh nhiệt FLIR, telemetry bay và báo giá trên bản web mang tính minh họa khái niệm/mô phỏng phục vụ thuyết trình **PIONER 2026**, không đại diện cho chuyến bay thương mại hoặc hợp đồng đã ký kết.

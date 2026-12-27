@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React from 'react';
 import { Lang } from '../data/wingxData';
@@ -28,7 +28,7 @@ export const Footer: React.FC<FooterProps> = ({ lang, onOpenHub, onOpenContact }
 
           <div className="wx-footer-col">
             <h5>{isVi ? 'NỀN TẢNG' : 'PLATFORM'}</h5>
-            <a href="#vision">{isVi ? 'Tầm nhìn' : 'Vision'}</a>
+            <a href="#vision">{isVi ? 'Về dự án' : 'Vision'}</a>
             <a href="#technology">{isVi ? 'Công nghệ AI' : 'Intelligence'}</a>
             <a href="#fleet">{isVi ? 'Đội bay WingX' : 'Aircraft'}</a>
             <button type="button" onClick={onOpenHub}>Mission Hub Demo</button>
@@ -38,14 +38,14 @@ export const Footer: React.FC<FooterProps> = ({ lang, onOpenHub, onOpenContact }
             <h5>{isVi ? 'VẬN HÀNH' : 'OPERATIONS'}</h5>
             <a href="#missions">{isVi ? 'Ứng dụng' : 'Missions'}</a>
             <a href="#roadmap">{isVi ? 'Lộ trình 5 giai đoạn' : 'Roadmap'}</a>
-            <a href="#roadmap">{isVi ? 'Tuân thủ NĐ 288/2025' : 'Compliance'}</a>
+            <a href="#roadmap">{isVi ? 'Tình trạng dự án' : 'Project status'}</a>
           </div>
 
           <div className="wx-footer-col">
             <h5>{isVi ? 'KẾT NỐI' : 'CONNECT'}</h5>
             <a href="#team">{isVi ? 'Đội ngũ sáng lập' : 'Team'}</a>
             <button type="button" onClick={onOpenContact}>
-              {isVi ? 'Đặt lịch trao đổi' : 'Request Briefing'}
+              {isVi ? 'Liên hệ hợp tác' : 'Request Briefing'}
             </button>
             <span style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
               {isVi ? 'Cần Giờ – TP.HCM' : 'Can Gio – HCMC, VN'}
@@ -57,7 +57,7 @@ export const Footer: React.FC<FooterProps> = ({ lang, onOpenHub, onOpenContact }
           <span>© 2026 WingX — AI Unmanned Systems.</span>
           <span className="mono" style={{ fontSize: 11 }}>
             {isVi
-              ? 'Hình ảnh & telemetry trên website mang tính minh họa khái niệm.'
+              ? 'Hình ảnh, tuyến bay và thông số vận hành chỉ dùng để minh họa.'
               : 'Concept visuals & simulated telemetry for executive demonstration.'}
           </span>
         </div>

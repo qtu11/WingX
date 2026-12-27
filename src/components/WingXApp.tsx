@@ -4,7 +4,6 @@ import React, { useCallback, useState } from 'react';
 import { Lang } from '@/data/wingxData';
 import { Navbar } from './Navbar';
 import { HeroSection } from './HeroSection';
-import { MarqueeStrip } from './MarqueeStrip';
 import { VisionSection } from './VisionSection';
 import { TechBentoSection } from './TechBentoSection';
 import { DroneShowcaseSection } from './DroneShowcaseSection';
@@ -42,10 +41,9 @@ export const WingXApp: React.FC = () => {
 
   return (
     <>
-      <Navbar lang={lang} onToggleLang={toggleLang} onOpenHub={openRadar} />
+      <Navbar lang={lang} onToggleLang={toggleLang} onContact={() => setContactOpen(true)} />
       <main>
         <HeroSection lang={lang} onOpenHub={openRadar} />
-        <MarqueeStrip />
         <VisionSection lang={lang} onOpenHub={openRadar} />
         <TechBentoSection lang={lang} />
         <DroneShowcaseSection lang={lang} />

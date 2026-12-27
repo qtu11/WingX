@@ -1,52 +1,28 @@
 import type { Metadata, Viewport } from 'next';
-import { Be_Vietnam_Pro, JetBrains_Mono } from 'next/font/google';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
 import '@/styles/tokens.css';
 import '@/styles/global.css';
 
-const beVietnamPro = Be_Vietnam_Pro({
-  subsets: ['latin', 'vietnamese'],
-  weight: ['300', '400', '500', '600', '700', '800'],
-  variable: '--font-be-vietnam',
-  display: 'swap',
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin', 'vietnamese'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-jetbrains',
-  display: 'swap',
-});
-
 export const viewport: Viewport = {
-  themeColor: '#03060c',
+  themeColor: '#08182b',
   width: 'device-width',
   initialScale: 1,
 };
 
+const title = 'WingX | Điều phối giao hàng bằng UAV';
+const description = 'Dự án WingX phát triển phần mềm ghép đơn và điều phối máy bay không người lái. Khám phá tuyến khảo sát Cần Giờ – Thạnh An và mô phỏng một chuyến giao hàng.';
+
 export const metadata: Metadata = {
-  title: 'WingX | Autonomous AI UAV Logistics',
-  description:
-    'Nền tảng điều phối logistics tầm thấp ứng dụng UAV & AI. Hành lang tiên phong Cần Giờ ↔ Thạnh An — Dự án PIONER 2026 (UEF TP.HCM).',
-  openGraph: {
-    title: 'WingX | Autonomous AI UAV Logistics',
-    description:
-      'Low-altitude autonomous logistics orchestration linking VTOL UAVs with ground fulfillment across Vietnam.',
-    type: 'website',
-    locale: 'vi_VN',
-  },
+  title,
+  description,
+  openGraph: { title, description, type: 'website', locale: 'vi_VN' },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="vi"
-      className={`${beVietnamPro.variable} ${jetbrainsMono.variable}`}
-    >
-      <body>{children}</body>
+    <html lang="vi" suppressHydrationWarning>
+      <body suppressHydrationWarning>{children}</body>
     </html>
   );
 }

@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React from 'react';
 import { Check, ArrowRight } from 'lucide-react';
@@ -28,13 +28,13 @@ export const MissionsSection: React.FC<MissionsSectionProps> = ({
       <div className="container">
         <div ref={head.ref} className={`wx-sec-head reveal ${head.visible ? 'in' : ''}`}>
           <div className="eyebrow">
-            <span>{isVi ? '04 • ỨNG DỤNG & GÓI DỊCH VỤ' : '04 • MISSIONS & SERVICES'}</span>
+            <span>{isVi ? '04 / Dịch vụ dự kiến' : '04 / Proposed services'}</span>
           </div>
           <h2 className="wx-sec-title">
             {isVi ? (
-              <>Sẵn sàng cho mọi <span className="text-gradient">chặng bay đặc thù.</span></>
+              <>Ứng dụng của <span className="text-gradient">WingX</span></>
             ) : (
-              <>Built for <span className="text-gradient">mission-critical corridors.</span></>
+              <>How <span className="text-gradient">WingX can help</span></>
             )}
           </h2>
         </div>
@@ -52,15 +52,18 @@ export const MissionsSection: React.FC<MissionsSectionProps> = ({
           ))}
         </div>
 
-        {/* 3 Clean Public Service Tiers */}
+        <div className="wx-fares">
+          <h3>{isVi ? 'Hình thức gửi hàng' : 'Delivery options'}</h3>
+          <p>{isVi ? 'Mức phí dưới đây dùng cho mô phỏng. WingX chưa nhận đơn thương mại.' : 'Illustrative fares only. Commercial bookings are not yet available.'}</p>
+        </div>
         <div ref={tg.ref} className={`wx-tiers-grid reveal d2 ${tg.visible ? 'in' : ''}`}>
           {SERVICE_TIERS.map((tier) => (
             <SpotlightCard
               key={tier.id}
               className={`wx-tier-card ${tier.featured ? 'featured' : ''}`}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <h3 style={{ fontSize: 20, color: '#fff' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between', alignItems: 'center' }}>
+                <h3 style={{ fontSize: 20 }}>
                   {isVi ? tier.nameVi : tier.nameEn}
                 </h3>
                 <span className={`tag ${tier.featured ? '' : tier.id === 'dedicated' ? 'amber' : 'emerald'}`}>
@@ -73,7 +76,7 @@ export const MissionsSection: React.FC<MissionsSectionProps> = ({
                 <span>{isVi ? tier.unitVi : tier.unitEn}</span>
               </div>
 
-              <p style={{ fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+              <p style={{ fontSize: 15, color: 'var(--text-secondary)', lineHeight: 1.55 }}>
                 {isVi ? tier.descVi : tier.descEn}
               </p>
 
@@ -99,8 +102,8 @@ export const MissionsSection: React.FC<MissionsSectionProps> = ({
                 >
                   <span>
                     {tier.id === 'partner'
-                      ? isVi ? 'LIÊN HỆ ĐỐI TÁC B2B' : 'CONTACT B2B TEAM'
-                      : isVi ? 'ĐẶT THỬ TRÊN DEMO HUB' : 'TRY IN MISSION HUB'}
+                      ? isVi ? 'Trao đổi hợp tác' : 'Contact our team'
+                      : isVi ? 'Thử đặt chuyến' : 'Simulate booking'}
                   </span>
                   <ArrowRight size={14} />
                 </button>
