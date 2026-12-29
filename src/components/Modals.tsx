@@ -84,6 +84,7 @@ export const MissionHubModal: React.FC<MissionHubModalProps> = ({
   const [dir, setDir] = useState<'A_TO_B' | 'B_TO_A'>('A_TO_B');
   const [tier, setTier] = useState<'pooled' | 'dedicated'>(initialTier);
   const [weight, setWeight] = useState(0.5);
+  const [hours, setHours] = useState(1);
   const [refCode, setRefCode] = useState('WX-DEMO-209');
   const [deadline, setDeadline] = useState('15:00');
   const [travel, setTravel] = useState(15);
@@ -114,10 +115,14 @@ export const MissionHubModal: React.FC<MissionHubModalProps> = ({
         used: hasDed ? 3 : existing.length,
         totalKg,
         onTime,
-        valid: onTime && fits && weight <= 0.8 && !effectiveHold,
+        valid:
+          onTime &&
+          fits &&
+          (tier === 'dedicated' ? hours >= 1 && hours <= 6 : weight <= 0.8) &&
+          !effectiveHold,
       };
     });
-  }, [orders, dir, weight, maxReadyMin, tier, effectiveHold]);
+  }, [orders, dir, weight, hours, maxReadyMin, tier, effectiveHold]);
 
   if (!open) return null;
 
@@ -140,7 +145,9 @@ export const MissionHubModal: React.FC<MissionHubModalProps> = ({
       setFeedback({
         type: 'err',
         msg: isVi
-          ? 'Kiểm tra mã đơn, giờ nhận, chỗ trống, giới hạn 0,8 kg và trạng thái tạm dừng.'
+          ? tier === 'dedicated'
+            ? 'Kiểm tra mã đơn, giờ thực hiện, số giờ thuê (1–6 giờ) và trạng thái tạm dừng.'
+            : 'Kiểm tra mã đơn, giờ nhận, chỗ trống, giới hạn 0,8 kg và trạng thái tạm dừng.'
           : 'Slot unavailable due to deadline, payload cap, or safety hold.',
       });
       return;
@@ -151,7 +158,13 @@ export const MissionHubModal: React.FC<MissionHubModalProps> = ({
       const res = await fetch('/api/missions/quote', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tier, weightKg: weight, refCode: clean, direction: dir }),
+        body: JSON.stringify({
+          tier,
+          weightKg: weight,
+          hours: tier === 'dedicated' ? hours : undefined,
+          refCode: clean,
+          direction: dir,
+        }),
       });
       const data = (await res.json()) as {
         ok: boolean;
@@ -179,14 +192,14 @@ export const MissionHubModal: React.FC<MissionHubModalProps> = ({
         return;
       }
 
-      const price = data.fareVnd ?? (tier === 'pooled' ? 55000 : 280000);
+      const price = data.fareVnd ?? (tier === 'pooled' ? 40000 : 199000 * hours);
       const newOrder: DispatchOrder = {
         id: data.orderId || `${dir === 'A_TO_B' ? 'WX-CG-' : 'WX-TA-'}${1041 + orders.length}`,
         refCode: clean,
         direction: dir,
         service: tier,
         sender: 'Khách Demo',
-        item: 'Kiện hỏa tốc',
+        item: tier === 'pooled' ? 'Kiện hỏa tốc' : `Thuê UAV sự kiện / dịch vụ (${hours} giờ)`,
         weightKg: weight,
         deadline,
         slotTime: chosen.id,
@@ -315,18 +328,33 @@ export const MissionHubModal: React.FC<MissionHubModalProps> = ({
                 <label>
                   <span>{isVi ? 'Gói dịch vụ' : 'Tier'}</span>
                   <select value={tier} onChange={(e) => setTier(e.target.value as 'pooled' | 'dedicated')}>
-                    <option value="pooled">{isVi ? 'Ghép hỏa tốc (55.000đ)' : 'Pooled (55,000 VND)'}</option>
-                    <option value="dedicated">{isVi ? 'Chuyến riêng (280.000đ)' : 'Dedicated (280,000 VND)'}</option>
+                    <option value="pooled">{isVi ? 'Giao hàng ghép đơn (40.000đ/đơn)' : 'Pooled delivery (40,000 VND/order)'}</option>
+                    <option value="dedicated">{isVi ? 'Thuê dịch vụ UAV (199.000đ/giờ)' : 'Hourly UAV service (199,000 VND/hr)'}</option>
                   </select>
                 </label>
                 <label>
                   <span>{isVi ? 'Mã đơn' : 'Reference'}</span>
                   <input className="mono" value={refCode} onChange={(e) => setRefCode(e.target.value)} required />
                 </label>
-                <label>
-                  <span>{isVi ? `Khối lượng: ${weight.toFixed(2)} kg` : `Weight: ${weight.toFixed(2)} kg`}</span>
-                  <input type="range" min="0.1" max="1.1" step="0.05" value={weight} onChange={(e) => setWeight(parseFloat(e.target.value))} />
-                </label>
+                {tier === 'dedicated' ? (
+                  <label>
+                    <span>{isVi ? 'Số giờ thuê (1–6 giờ)' : 'Service hours (1–6 hr)'}</span>
+                    <input
+                      type="number"
+                      className="mono"
+                      min="1"
+                      max="6"
+                      step="1"
+                      value={hours}
+                      onChange={(e) => setHours(Math.max(1, Math.min(6, Math.round(Number(e.target.value) || 1))))}
+                    />
+                  </label>
+                ) : (
+                  <label>
+                    <span>{isVi ? `Khối lượng: ${weight.toFixed(2)} kg` : `Weight: ${weight.toFixed(2)} kg`}</span>
+                    <input type="range" min="0.1" max="1.1" step="0.05" value={weight} onChange={(e) => setWeight(parseFloat(e.target.value))} />
+                  </label>
+                )}
                 <label>
                   <span>{isVi ? 'Hạn cần (HH:MM)' : 'Deadline'}</span>
                   <input type="time" className="mono" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
@@ -374,7 +402,7 @@ export const MissionHubModal: React.FC<MissionHubModalProps> = ({
                 ))}
                 <div className="wx-hm-total mono">
                   <span>{isVi ? 'CƯỚC TẠM TÍNH' : 'EST. FARE'}</span>
-                  <strong>{formatVnd(tier === 'pooled' ? 55000 : 280000)}</strong>
+                  <strong>{formatVnd(tier === 'pooled' ? 40000 : 199000 * hours)}</strong>
                 </div>
               </div>
             </div>

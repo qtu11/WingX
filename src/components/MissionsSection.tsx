@@ -53,8 +53,8 @@ export const MissionsSection: React.FC<MissionsSectionProps> = ({
         </div>
 
         <div className="wx-fares">
-          <h3>{isVi ? 'Hình thức gửi hàng' : 'Delivery options'}</h3>
-          <p>{isVi ? 'Mức phí dưới đây dùng cho mô phỏng. WingX chưa nhận đơn thương mại.' : 'Illustrative fares only. Commercial bookings are not yet available.'}</p>
+          <h3>{isVi ? 'Gói dịch vụ & Bảng giá' : 'Services & Pricing'}</h3>
+          <p>{isVi ? 'Đa dạng gói cước theo đơn và theo giờ để tối ưu khai thác đội bay. Mức phí dùng cho mô phỏng, chưa nhận đơn thương mại.' : 'Flexible per-order and hourly service plans to diversify fleet utilization. Illustrative fares for simulation only.'}</p>
         </div>
         <div ref={tg.ref} className={`wx-tiers-grid reveal d2 ${tg.visible ? 'in' : ''}`}>
           {SERVICE_TIERS.map((tier) => (
@@ -103,7 +103,9 @@ export const MissionsSection: React.FC<MissionsSectionProps> = ({
                   <span>
                     {tier.id === 'partner'
                       ? isVi ? 'Trao đổi hợp tác' : 'Contact our team'
-                      : isVi ? 'Thử đặt chuyến' : 'Simulate booking'}
+                      : tier.id === 'dedicated'
+                      ? isVi ? 'Thử đặt dịch vụ' : 'Simulate service'
+                      : isVi ? 'Thử đặt đơn' : 'Simulate order'}
                   </span>
                   <ArrowRight size={14} />
                 </button>
